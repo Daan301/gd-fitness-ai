@@ -1,0 +1,15 @@
+fastapi>=0.115.12,<0.142
+uvicorn>=0.34,<0.53
+httpx>=0.28.1,<0.29
+pydantic>=2.10,<3
+cryptography>=44.0.3,<51
+python-multipart>=0.0.20,<0.1
+numpy>=1.26.4,<3
+scikit-learn>=1.5.2,<1.9
+threadpoolctl>=3.5,<4
+pypdf>=6.1,<7
+python-docx>=1.1.2,<2
+openpyxl>=3.1.5,<4
+Pillow>=11.3,<14
+defusedxml>=0.7.1,<1
+

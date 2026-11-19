@@ -1,0 +1,35 @@
+name: Real local model and Docker
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/live-model.yml"]
+permissions:
+  contents: read
+jobs:
+  cpu-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GD_PULL_MODEL: qwen2.5:0.5b
+      GD_TEST_MODEL: qwen2.5:0.5b
+      GD_QA_SYNTHETIC: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the app and the real inference runtime
+        run: docker compose --profile local up -d --build
+      - name: Finish downloading the test model
+        run: |
+          docker compose wait model-init
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq model-init)")" = 0
+      - name: Run end-to-end inference with a disposable account
+        shell: bash
+        run: |
+          set -euo pipefail
+          pw="$(openssl rand -hex 24)"
+          printf '::add-mask::%s\n' "$pw"
+          docker compose exec -T -e GD_TEST_PASSWORD="$pw" app python -c 'import os; from app.db import db; from app.security import set_password; c=db(True); conn=c.__enter__(); set_password(conn, os.environ["GD_TEST_PASSWORD"]); c.__exit__(None,None,None)'
+          docker compose exec -T -e GD_TEST_PASSWORD="$pw" -e GD_TEST_MODEL -e GD_QA_SYNTHETIC app python - < tests/live_model.py
+      - name: Remove disposable volumes
+        if: always()
+        run: docker compose --profile local down -v
+

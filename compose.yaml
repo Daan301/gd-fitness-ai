@@ -1,0 +1,58 @@
+services:
+  app:
+    build: .
+    environment:
+      GD_DATA_DIR: /var/lib/gdfitness
+      GD_LOCAL_ENDPOINT: ${GD_LOCAL_ENDPOINT:-http://ollama:11434}
+      GD_ALLOWED_ENDPOINTS: ${GD_ALLOWED_ENDPOINTS:-https://api.openai.com/v1}
+      GD_ORIGIN: ${GD_ORIGIN:-}
+      GD_HTTPS: ${GD_HTTPS:-0}
+    volumes:
+      - journal:/var/lib/gdfitness
+    ports:
+      - "127.0.0.1:${GD_PORT:-8000}:8000"
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [local]
+    volumes: [models:/root/.ollama]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  model-init:
+    image: ollama/ollama:latest
+    profiles: [local]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    command: ["pull", "${GD_PULL_MODEL:-qwen2.5:3b}"]
+    restart: "no"
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    environment:
+      GD_DOMAIN: ${GD_DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxyconfig:/config
+    depends_on: [app]
+    restart: unless-stopped
+volumes:
+  journal:
+  models:
+  certificates:
+  proxyconfig:
+
