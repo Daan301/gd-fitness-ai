@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: gd-fitness-ai
+    runtime: docker
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /health
+    disk:
+      name: gd-journal
+      mountPath: /var/lib/gdfitness
+      sizeGB: 1
+    envVars:
+      - key: GD_HTTPS
+        value: "1"
+      - key: GD_DATA_DIR
+        value: /var/lib/gdfitness
+      - key: GD_ALLOWED_ENDPOINTS
+        value: https://api.openai.com/v1
+

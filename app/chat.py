@@ -200,14 +200,14 @@ async def turn(id:ID,payload:ChatTurn,request:Request,mode:Literal["coach","read
             state="stopped" if ev.is_set() else "done"
         except ai.ModelUnavailable as exc: state="error";error=str(exc)
         finally:
-            for task in (pending,stop_task):
-                if task and not task.done(): task.cancel()
-            if pending or stop_task: await asyncio.gather(*(t for t in (pending,stop_task) if t),return_exceptions=True)
-            if stream: await stream.aclose()
             with db(True) as c:
                 c.execute("UPDATE messages SET content=?,state=? WHERE id=?",(text or (error or ""),state,mid))
                 if old and state=="done": c.execute("DELETE FROM messages WHERE id=?",(old,))
             running.pop(id,None)
+            for task in (pending,stop_task):
+                if task and not task.done(): task.cancel()
+            if pending or stop_task: await asyncio.gather(*(t for t in (pending,stop_task) if t),return_exceptions=True)
+            if stream: await stream.aclose()
         if error: yield frame({"type":"error","message":error})
         yield frame({"type":"end","state":state})
     return StreamingResponse(events(),media_type="text/event-stream",headers={"X-Accel-Buffering":"no","Cache-Control":"no-store"})

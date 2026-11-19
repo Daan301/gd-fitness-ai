@@ -1,0 +1,41 @@
+import {S,$,e,ic,num,btn,ib,quick,field,area,sel,head,panel,empty,metric,rec,api,toast,modal,confirmAction,dateControl,fmtDay,coach,bar} from "./ui.js";
+const mealNames=["Mic dejun","Prânz","Cină","Gustare"];
+const types=["crud","gătit","uscat","ca atare"];
+const food=id=>S.data.foods.find(f=>f.id===id);
+const foods=()=>S.data.foods.map(f=>[f.id,f.name+" · "+f.state]);
+function foodForm(id){
+ const o=food(id)||{name:"",state:"ca atare",source:"Etichetă proprie"};
+ const edit=!!id;
+ modal(edit?"Editează alimentul":"Aliment personalizat",`${field("name","Denumire",o.name,"text","required maxlength=140")}${sel("state","Stare la cântărire",types,o.state)}<p class="caption">Valori pentru 100 g. Câmpurile necunoscute pentru fibre sau minerale pot rămâne goale.</p><div class="formgrid">${[["kcal","Energie (kcal)"],["protein","Proteine (g)"],["carbs","Carbohidrați (g)"],["fat","Grăsimi (g)"],["fiber","Fibre (g)"],["sodium","Sodiu (mg)"],["potassium","Potasiu (mg)"]].map(([k,n],i)=>field(k,n,o[k]??"","number",(i<4?"required ":"")+"min=0 step=any")).join("")}</div>${field("source","Sursa valorilor",o.source,"text","required maxlength=420")}`,
+ async v=>{for(const k of ["kcal","protein","carbs","fat","fiber","sodium","potassium"])v[k]=v[k]===""?null:+v[k];await api("/foods"+(id?"/"+id:""),id?"PUT":"POST",v);await S.refresh();toast("Aliment salvat.")});
+}
+function logFood(id){
+ if(!S.data.foods.length){foodForm();return}
+ modal("Adaugă în jurnal",`${sel("food_id","Aliment și stare la cântărire",foods(),id||S.data.foods[0].id)}<div class="formgrid">${field("grams","Cantitate (g)",100,"number","min=0.1 step=0.1 max=20000 required")}${sel("meal","Masă",mealNames,"Mic dejun")}</div><p id="portion" class="notice"></p><p id="food-source" class="caption break"></p>`,
+ async v=>{await api("/nutrition","POST",{...v,grams:+v.grams,day:S.day});await S.refresh();toast("Porție înregistrată.")},"Înregistrează",f=>{const update=()=>{const item=food(f.elements.food_id.value),g=f.elements.grams.value/100;f.querySelector("#portion").textContent=num(item.kcal*g)+" kcal · "+num(item.protein*g)+" g proteine";f.querySelector("#food-source").textContent=item.source};f.oninput=update;update()});
+}
+function newMeal(){
+ if(!S.data.foods.length)return toast("Adaugă mai întâi un aliment.");
+ const item=()=>`<div class="ingredient formgrid">${sel("ingredient","Aliment",foods(),S.data.foods[0].id)}${field("qty","Grame în porție",100,"number","required min=0.1 step=0.1 max=20000")}<button type="button" class="linkbtn rm-ing">Elimină</button></div>`;
+ modal("Masă salvată",`${field("name","Nume",undefined,"text","required maxlength=140")}<div id="ingredients" class="stack">${item()}</div><button class="btn" type="button" id="plus-ing">${ic("Plus")}Adaugă ingredient</button>`,async(v,f)=>{
+ const items=[...f.querySelectorAll(".ingredient")].map(r=>({food_id:r.querySelector("select").value,grams:+r.querySelector("input").value}));await api("/meals","POST",{name:v.name,items});await S.refresh();toast("Masă salvată.")},"Salvează",f=>{f.querySelector("#plus-ing").onclick=()=>f.querySelector("#ingredients").insertAdjacentHTML("beforeend",item());f.onclick=ev=>{if(ev.target.matches(".rm-ing"))ev.target.closest(".ingredient").remove()}});
+}
+function mealUse(id,plan){const m=S.data.meals.find(x=>x.id===id);modal(plan?"Planifică masa":m.name,`${field("day","Data",S.day,"date","required")}<div class="formgrid">${sel("meal","Masă",mealNames,"Prânz")}${field("portions","Porții",1,"number","min=.05 max=20 step=.05 required")}</div>`,async v=>{await api("/meals/"+id+(plan?"/plan":"/log"),"POST",{...v,portions:+v.portions});await S.refresh();toast(plan?"Masă planificată.":"Masă înregistrată.")},plan?"Planifică":"Înregistrează")}
+export function nutrition(){
+ const d=S.data,p=d.profile,t=d.totals;
+ const micro=(k,label,unit)=>rec(label,t[k]===null?"Necunoscut":num(t[k])+" "+unit+(d.missing[k]?" · subtotal cunoscut":"")+(d.missing[k]?" · "+d.missing[k]+" porții fără valoare":""));
+ const md=d.summary.series.slice(-7).filter(x=>x.kcal!==null);
+ return head("Nutriție","Jurnal alimentar și mese planificate.",btn("food-log","Adaugă aliment","Plus","primary"))+`<div class="stack"><div class="between wrap">${dateControl()}${btn("day-complete",d.daily.complete?"Redeschide ziua":"Marchează ziua completă","CircleCheck","ghost")}</div><div class="metrics">${metric("Flame","Energie",num(t.kcal),"kcal","Țintă "+num(p.kcal)+" kcal")}${metric("Beef","Proteine",num(t.protein),"g","Țintă "+p.protein+" g")}${metric("Apple","Carbohidrați",num(t.carbs),"g","Țintă "+p.carbs+" g")}${metric("Droplets","Grăsimi",num(t.fat),"g","Țintă "+p.fat+" g")}</div><div class="columns"><div class="stack">${panel("Alimente înregistrate",d.nutrition.map(r=>rec(r.food.name+" · "+r.food.state,r.meal+" · "+num(r.grams)+" g · "+num(r.food.kcal*r.grams/100)+" kcal",ib("foodlog-delete","Trash2","Șterge porția",r.id))).join("")||empty("Jurnalul este gol pentru această zi."))}${panel("Mese salvate",d.meals.map(m=>rec(m.name,m.items.length+" ingrediente",ib("meal-log","Plus","Înregistrează masa",m.id)+ib("meal-plan","CalendarDays","Planifică masa",m.id)+ib("meal-delete","Trash2","Șterge masa",m.id))).join("")||empty("Salvează ingredientele unui mic dejun sau ale unei rețete."),btn("meal-new","Masă nouă","Plus","ghost"))}${panel("Planificare",d.plans.map(x=>rec(d.meals.find(m=>m.id===x.meal_id)?.name||"Masă",fmtDay(x.day)+" · "+x.meal+" · "+num(x.portions)+" porții",ib("plan-consume","Check","Transferă în jurnal",x.id)+ib("plan-delete","Trash2","Elimină din plan",x.id))).join("")||empty("Alege calendarul de lângă o masă salvată pentru a-i programa porțiile."))}${panel("Baza de alimente",`<details><summary>${d.foods.length} fișe alimentare</summary>${d.foods.map(f=>rec(f.name+" · "+f.state,num(f.kcal)+" kcal/100 g",ib("food-edit","Pencil","Editează alimentul",f.id)+ib("food-delete","Trash2","Șterge alimentul",f.id))).join("")}</details>`,btn("food-new","Fișă nouă","Plus","ghost"))}</div><div class="stack">${panel("Fibre, minerale și apă",micro("fiber","Fibre","g")+micro("sodium","Sodiu","mg")+micro("potassium","Potasiu","mg")+rec("Apă",d.daily.water==null?"Neînregistrată":num(d.daily.water)+" ml",ib("water","Pencil","Modifică apa")))}${panel("Ultimele 7 zile",md.length?`<div class="tablewrap"><table><thead><tr><th>Zi</th><th>kcal</th><th>Proteine</th></tr></thead><tbody>${md.map(x=>`<tr><td>${fmtDay(x.day)}${x.complete?" ✓":""}</td><td>${num(x.kcal)}</td><td>${num(x.protein)} g</td></tr>`).join("")}</tbody></table></div>`:empty("Rezumatul apare după prima porție înregistrată."))}${panel("Cu antrenorul AI",`<div class="stack tight">${quick("recipe","Generează o rețetă","Utensils")}${quick("prep","Pregătește un plan de mese","CalendarDays")}</div>`)}</div></div></div>`;
+}
+export const nutritionActions={
+ "food-new":()=>foodForm(),"food-edit":id=>foodForm(id),"food-log":id=>logFood(id),"food-delete":id=>confirmAction("Șterge alimentul","Porțiile deja înregistrate își păstrează valorile.",()=>api("/records/foods/"+id,"DELETE")),
+ "foodlog-delete":id=>confirmAction("Șterge porția","Totalul zilei va fi recalculat.",()=>api("/records/nutrition/"+id,"DELETE")),
+ "meal-new":newMeal,"meal-log":id=>mealUse(id,false),"meal-plan":id=>mealUse(id,true),"meal-delete":id=>confirmAction("Șterge masa salvată","Programările acestei mese vor fi eliminate.",()=>api("/records/meals/"+id,"DELETE")),
+ "plan-delete":id=>confirmAction("Elimină programarea","Masa va fi eliminată din calendar.",()=>api("/records/meal_plans/"+id,"DELETE")),
+ "plan-consume":async id=>{await api("/plans/"+id+"/consume","POST");await S.refresh();toast("Masa a fost transferată în jurnal.")},
+ "day-complete":async()=>{await api("/days/"+S.day,"PUT",{...S.data.daily,complete:!S.data.daily.complete});await S.refresh()},
+ water:()=>modal("Apă consumată",field("water","Totalul zilei (ml)",S.data.daily.water??"","number","min=0 max=25000 required"),async v=>{await api("/days/"+S.day,"PUT",{...S.data.daily,water:+v.water});await S.refresh()}),
+ recipe:()=>coach("Propune-mi o rețetă care să se potrivească cu ce mai am de consumat astăzi. Dă gramajele crude sau gătite și estimează porția."),
+ prep:()=>coach("Fă-mi un plan de meal-prep pentru următoarele trei zile. Folosește țintele mele, indică gramajele și fă o listă de cumpărături.")
+};
+

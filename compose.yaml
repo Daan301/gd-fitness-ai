@@ -3,6 +3,7 @@ services:
     build: .
     environment:
       GD_DATA_DIR: /var/lib/gdfitness
+      GD_DEFAULT_MODEL: ${GD_PULL_MODEL:-qwen2.5:3b}
       GD_LOCAL_ENDPOINT: ${GD_LOCAL_ENDPOINT:-http://ollama:11434}
       GD_ALLOWED_ENDPOINTS: ${GD_ALLOWED_ENDPOINTS:-https://api.openai.com/v1}
       GD_ORIGIN: ${GD_ORIGIN:-}

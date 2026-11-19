@@ -2,8 +2,11 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from fastapi import HTTPException
+
+sqlite3.register_adapter(date, lambda value: value.isoformat())
 
 ROOT=Path(__file__).resolve().parents[1]
 def home():

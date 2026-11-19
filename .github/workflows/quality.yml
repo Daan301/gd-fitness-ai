@@ -1,0 +1,55 @@
+name: Journal and browser tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/quality.yml"
+      - "app/**"
+      - "tests/test_core.py"
+      - "tests/browser_smoke.py"
+      - "knowledge/**"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install application and test browsers
+        run: |
+          python -m pip install -r requirements.txt "playwright>=1.52,<2"
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Core domain, persistence, authentication and import tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Chromium desktop, mobile layouts and PWA
+        env:
+          GD_BROWSER: chromium
+          GD_QA_SHOTS: /tmp/gd-ui
+        run: |
+          mkdir -p "$GD_QA_SHOTS"
+          GD_CHROMIUM="$(command -v google-chrome)" python tests/browser_smoke.py
+      - name: Firefox desktop and responsive layouts
+        env:
+          GD_BROWSER: firefox
+        run: python tests/browser_smoke.py
+      - name: WebKit desktop and mobile layouts
+        env:
+          GD_BROWSER: webkit
+        run: python tests/browser_smoke.py
+      - name: Synthetic visual QA captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-ui-qa
+          path: /tmp/gd-ui/*.png
+          retention-days: 1
+          if-no-files-found: ignore
+
