@@ -1,0 +1,92 @@
+name: Build private Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "HTTPS URL of your deployed GD Fitness AI backend"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate app URL
+        shell: bash
+        env:
+          APP_URL: ${{ inputs.app_url }}
+        run: |
+          if [[ "$APP_URL" != https://* ]]; then
+            echo "The app URL must start with https://"
+            exit 1
+          fi
+          if [[ "$APP_URL" == *[[:space:]]* ]]; then
+            echo "The app URL must not contain spaces"
+            exit 1
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create Capacitor wrapper
+        shell: bash
+        env:
+          APP_URL: ${{ inputs.app_url }}
+        run: |
+          mkdir -p www
+          cat > www/index.html <<'HTML'
+          <!doctype html>
+          <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+          <body>Opening GD Fitness AI…</body></html>
+          HTML
+          npm init -y
+          npm install --save-exact @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev --save-exact @capacitor/cli@7
+          cat > capacitor.config.ts <<'CONFIG'
+          import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.gdfitnessai.private',
+            appName: 'GD Fitness AI',
+            webDir: 'www',
+            server: {
+              url: process.env.APP_URL,
+              cleartext: false,
+              allowNavigation: [new URL(process.env.APP_URL!).host]
+            }
+          };
+          export default config;
+          CONFIG
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gd-fitness-ai-private-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
