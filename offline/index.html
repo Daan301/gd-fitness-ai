@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15131b"><title>GD Fitness — Offline</title>
-<link rel="stylesheet" href="./style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0f14">
+<title>GD Fitness AI</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app"><header><div class="brand"><span class="logo">GD</span><div><b>GD FITNESS</b><small>Jurnal personal · offline</small></div></div><span class="today" id="date"></span></header>
-<main id="screen"></main>
-<nav id="nav"><button data-tab="today" class="active">⌂<small>Acasă</small></button><button data-tab="training">🏋️<small>Workout</small></button><button data-tab="food">🍽<small>Nutriție</small></button><button data-tab="progress">📈<small>Progres</small></button><button data-tab="settings">⚙<small>Setări</small></button></nav></div>
-<dialog id="dlg"><form method="dialog" id="dialogform"><div id="dialogbody"></div><div class="dialog-actions"><button class="secondary" value="cancel">Anulează</button><button class="primary" id="savebtn" value="ok">Salvează</button></div></form></dialog>
-<script src="./app.js"></script></body></html>
+<main id="app"></main>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="./store.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
