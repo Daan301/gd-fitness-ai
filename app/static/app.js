@@ -11,7 +11,7 @@ function login(){
  root.innerHTML=`<main class="auth"><div class="auth-left">${brand}<section class="auth-main"><div class="eyebrow">Jurnal personal</div><h1>Bine ai revenit.</h1><p class="muted">Intră în jurnalul tău de antrenament și nutriție.</p><form class="stack" data-form="login"><label class="field">Parolă<span class="pass"><input type="password" id="password" name="password" placeholder="Parola contului tău" autocomplete="current-password" required maxlength="512">${ib("show-pass","Eye","Arată parola")}</span></label><p class="error" id="login-error" role="alert"></p><button type="submit" class="btn primary">${ic("LockKeyhole")}Autentificare</button></form></section><div class="auth-foot">${ic("ShieldCheck")} Acces privat · GD Fitness AI</div></div><div class="auth-photo" role="img" aria-label="Disc de halteră într-o sală de forță"><div class="photo-caption"><span class="eyebrow">GD Fitness AI</span><p>Antrenament.<br>Nutriție. Progres.</p></div></div></main>`;
  root.setAttribute("aria-busy","false");
 }
-function lock(){Object.assign(S,{csrf:"",data:null,chats:[],chat:null,chatId:null,attached:[],draft:"",docResults:null,docQ:"",docs:[],memories:[],query:"",probe:"",showHistory:false});localStorage.removeItem("gd-rest");const d=$("#modal");if(d.open)d.close();login()}
+function lock(){Object.assign(S,{csrf:"",data:null,rp:null,chats:[],chat:null,chatId:null,attached:[],draft:"",docResults:null,docQ:"",docs:[],memories:[],query:"",probe:"",showHistory:false});localStorage.removeItem("gd-rest");const d=$("#modal");if(d.open)d.close();login()}
 S.lock=lock;
 function menu(p){return `<a href="#${p}" class="nav ${p===S.page?"active":""}" ${p===S.page?'aria-current="page"':""}>${ic(pages[p][1])}${pages[p][0]}</a>`}
 function draw(){
@@ -27,8 +27,8 @@ async function refresh(){
  const id=++requestSeq;
  const page=location.hash.slice(1);S.page=pages[page]?page:"today";
  const current=S.page;
- const data=await api("/state?day="+S.day+"&span="+S.span);
- if(id!==requestSeq||!S.csrf)return;S.data=data;
+ const [data,rpData]=await Promise.all([api("/state?day="+S.day+"&span="+S.span),api("/rp/mesocycles/active/week").catch(()=>({active:null}))]);
+ if(id!==requestSeq||!S.csrf)return;S.data=data;S.rp=rpData?.active?rpData:null;
  if(current==="library")S.docs=await api("/documents");
  if(current==="settings")S.memories=await api("/memories");
  if(current==="coach"&&!S.generating)await loadChats();
@@ -68,4 +68,3 @@ document.documentElement.dataset.theme=localStorage.getItem("gd-theme")||"dark";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 try{const v=await api("/session");if(v.authenticated){S.csrf=v.csrf;await refresh()}else login()}
 catch{root.innerHTML=`<main class="view stack"><h1>Server indisponibil</h1><p>Reconectează-te la server pentru a accesa jurnalul privat.</p><a class="btn" href="/">Reîncearcă</a></main>`;root.setAttribute("aria-busy","false")}
-

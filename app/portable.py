@@ -186,7 +186,7 @@ def import_csv(kind:Literal["workouts","nutrition"],file:UploadFile=File()):
                 w={k:r[k] for k in ["day","title","plan","started","ended"]};w.update(id=r["workout_id"],ended=r["ended"] or None)
                 insert(c,"workouts",w,True)
                 if r["set_id"]:
-                    vals=asjson(SetEntry(**{k:r[k] for k in SetEntry.model_fields}))
+                    vals=asjson(SetEntry(**{k:(None if k.startswith("target_") and r[k]=="" else r[k]) for k in SetEntry.model_fields}))
                     n+=insert(c,"sets",dict(id=r["set_id"],workout_id=w["id"],body=dumps(vals),created=r["created"]),True)
             else:
                 vals=asjson(Food(**{k:r[k] if r[k]!="" else None for k in Food.model_fields}))
