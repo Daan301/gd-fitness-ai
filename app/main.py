@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .db import ROOT,db,initialize,migrate
 from .models import Login
 from .security import owner,same_origin,check_rate,cookie_name,digest,secure_cookie,valid_password
-from . import tracker,chat,portable
+from . import tracker,chat,portable,rp
 
 @asynccontextmanager
 async def lifespan(app):
@@ -98,7 +98,7 @@ def delete_account(p:Login,res:Response):
     with sqlite3.connect(home()/"fitness.sqlite3",timeout=40) as c: c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     res.delete_cookie(cookie_name(),secure=secure_cookie(),httponly=True,samesite="strict",path="/")
     return {"ok":True}
-for r in (tracker.router,chat.router,portable.router): app.include_router(r)
+for r in (tracker.router,chat.router,portable.router,rp.router): app.include_router(r)
 static=ROOT/"app"/"static"
 @app.get("/")
 def index(): return FileResponse(static/"index.html")
