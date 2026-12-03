@@ -1,13 +1,960 @@
-<!doctype html>
-<html lang="ro">
+!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15131b"><title>GD Fitness — Offline</title>
-<link rel="stylesheet" href="./style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131217">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GD Fitness AI · RP Hypertrophy</title>
+<style>
+:root{--bg:#131217;--side:#17161d;--card:#1d1c24;--raised:#26242e;--field:#17161d;--ink:#f4f1f8;--muted:#b5b0be;--sub:#a39aa9;--line:#35313d;--violet:#c4a7ff;--accent:#b599f4;--tint:#30263f;--warm:#e8bc83;--aqua:#85c7b9;--rose:#e4a3ae;--r:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:dark}
+:root[data-theme=light]{--bg:#f5f4f8;--side:#fdfcfe;--card:#fff;--raised:#f0edf4;--field:#fff;--ink:#211d29;--muted:#575060;--sub:#675d70;--line:#ded9e4;--violet:#6c3ab0;--accent:#6f42b7;--tint:#eee5fa;--warm:#a7691e;--aqua:#227968;--rose:#a54563;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:82px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.75rem;letter-spacing:-.04em;font-weight:700}
+h2{font-size:1.2rem;letter-spacing:-.02em;font-weight:650}
+h3{font-size:1rem;font-weight:620}
+.muted,.caption{color:var(--muted)}
+.caption,small{font-size:.82rem}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--sub)}
+.topbar{position:sticky;top:0;z-index:10;background:var(--side);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;letter-spacing:-.03em}
+.brand-badge{width:32px;height:32px;border-radius:10px;background:var(--tint);color:var(--violet);display:grid;place-items:center;font-weight:800;font-size:.95rem}
+.brand b{color:var(--violet)}
+.container{max-width:960px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stack{display:grid;gap:12px}
+.stack.tight{gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(min-width:720px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.metriccard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.metric{font-size:1.55rem;font-weight:700;letter-spacing:-.04em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.btn{min-height:40px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:.88rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--violet);background:var(--tint)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#191124}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--rose)}
+.btn.small{min-height:32px;padding:5px 10px;font-size:.8rem}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--violet);font-size:.75rem;font-weight:650}
+.pill.warn{color:var(--warm)}
+.pill.ok{color:var(--aqua)}
+.pill.danger{color:var(--rose)}
+.metricbar{height:7px;background:var(--raised);border-radius:99px;overflow:hidden;margin-top:5px}
+.metricbar i{display:block;height:100%;background:var(--violet);border-radius:99px;transition:width .25s}
+.metricbar.warn i{background:var(--warm)}
+.metricbar.ok i{background:var(--aqua)}
+.field{display:grid;gap:5px;font-size:.82rem;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:9px 11px;min-height:40px}
+input[type=range]{padding:0;min-height:28px;accent-color:var(--violet)}
+textarea{min-height:68px;resize:vertical}
+.exercise{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.exercise:first-child{border-top:0;padding-top:0;margin-top:0}
+.setrow{display:grid;grid-template-columns:34px 1fr 1fr 64px 40px;gap:6px;align-items:center;padding:6px 8px;background:var(--raised);border-radius:10px;margin-top:6px;font-size:.86rem}
+.setrow.done{border:1px solid var(--aqua);background:rgba(133,199,185,.08)}
+.setrow input{min-height:34px;padding:5px 7px;text-align:center;font-weight:600}
+.setnum{font-weight:700;color:var(--muted);text-align:center;font-size:.8rem}
+.checkbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:800;color:var(--muted)}
+.checkbtn.checked{background:var(--aqua);border-color:var(--aqua);color:#131217}
+.setline{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--raised);border-radius:10px;margin-top:6px;font-size:.88rem}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:15;background:var(--side);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;color:var(--muted);font-size:.72rem;font-weight:600;border-radius:10px}
+.navbtn.active{color:var(--violet);background:var(--tint)}
+.navicon{font-size:1.15rem;line-height:1}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:90svh}
+dialog::backdrop{background:rgba(8,7,12,.78);backdrop-filter:blur(3px)}
+#modal-body{padding:18px;overflow-y:auto;max-height:88svh}
+.divider{border:0;border-top:1px solid var(--line);margin:12px 0}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0}
+legend{color:var(--muted);font-size:.8rem;font-weight:600;padding:0 4px}
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:.86rem;font-weight:600;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.timer-box{font-size:1.35rem;font-weight:750;font-variant-numeric:tabular-nums;color:var(--violet)}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:.86rem;font-weight:650}
+.slider-val{font-size:1.05rem;font-weight:800;color:var(--violet);font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body>
-<div class="app"><header><div class="brand"><span class="logo">GD</span><div><b>GD FITNESS</b><small>Jurnal personal · offline</small></div></div><span class="today" id="date"></span></header>
-<main id="screen"></main>
-<nav id="nav"><button data-tab="today" class="active">⌂<small>Acasă</small></button><button data-tab="training">🏋️<small>Workout</small></button><button data-tab="food">🍽<small>Nutriție</small></button><button data-tab="progress">📈<small>Progres</small></button><button data-tab="settings">⚙<small>Setări</small></button></nav></div>
-<dialog id="dlg"><form method="dialog" id="dialogform"><div id="dialogbody"></div><div class="dialog-actions"><button class="secondary" value="cancel">Anulează</button><button class="primary" id="savebtn" value="ok">Salvează</button></div></form></dialog>
-<script src="./app.js"></script></body></html>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">GD</div>
+    <span>GD Fitness <b>AI · RP</b></span>
+  </div>
+  <div class="row">
+    <span class="caption" id="top-date"></span>
+    <button class="btn small ghost" id="theme-btn" title="Toggle Theme">◐</button>
+  </div>
+</header>
+
+<main class="container" id="app"></main>
+
+<nav class="bottomnav" aria-label="Main Navigation">
+  <button class="navbtn active" data-tab="today"><span class="navicon">⚡</span><span>Today</span></button>
+  <button class="navbtn" data-tab="templates"><span class="navicon">📋</span><span>Templates</span></button>
+  <button class="navbtn" data-tab="workout"><span class="navicon">🏋️</span><span>Workout</span></button>
+  <button class="navbtn" data-tab="nutrition"><span class="navicon">🥩</span><span>Nutrition</span></button>
+  <button class="navbtn" data-tab="settings"><span class="navicon">⚙️</span><span>Data</span></button>
+</nav>
+
+<dialog id="modal"><div id="modal-body"></div></dialog>
+<div id="toast"></div>
+
+<script>
+const KEY = "gd_fitness_rp_v2";
+const MUSCLES = ["Quads","Hamstrings","Glutes","Chest","Back","Shoulders","Biceps","Triceps","Calves","Forearms","Abs"];
+const SET_TYPES = {
+  straight: "Straight Set",
+  myorep: "Myo-Rep",
+  myorep_match: "Myo-Rep Match",
+  mfd: "MFD Set (20% drop + 5s)"
+};
+
+const DEFAULT_STATE = {
+  tab: "today",
+  theme: "dark",
+  profile: {
+    name: "Dan",
+    weight: 100.0,
+    kcal: 2500,
+    protein: 200,
+    carbs: 235,
+    fat: 85,
+    stepsGoal: 15000
+  },
+  templates: [
+    {
+      id: "tpl_legs_a",
+      name: "Lower Body · Quad & Posterior Focus",
+      split: "Lower",
+      exercises: [
+        {name:"Leg Extension",muscle:"Quads",sets:3,repMin:8,repMax:10,targetRir:2,setType:"straight",defaultKg:65,incKg:5},
+        {name:"Hack Squat",muscle:"Quads",sets:3,repMin:8,repMax:10,targetRir:2,setType:"straight",defaultKg:65,incKg:5},
+        {name:"Leg Press",muscle:"Quads",sets:3,repMin:8,repMax:10,targetRir:2,setType:"straight",defaultKg:190,incKg:10},
+        {name:"Hamstring Curl",muscle:"Hamstrings",sets:3,repMin:8,repMax:10,targetRir:2,setType:"straight",defaultKg:30,incKg:2.5},
+        {name:"Hyperextensions (Roman Chair)",muscle:"Hamstrings",sets:3,repMin:12,repMax:15,targetRir:2,setType:"straight",defaultKg:5,incKg:2.5}
+      ]
+    },
+    {
+      id: "tpl_upper_a",
+      name: "Upper A · Push & Side Delts",
+      split: "Upper",
+      exercises: [
+        {name:"Incline Dumbbell Press",muscle:"Chest",sets:3,repMin:8,repMax:12,targetRir:2,setType:"straight",defaultKg:32,incKg:2},
+        {name:"T-Bar Row",muscle:"Back",sets:3,repMin:8,repMax:12,targetRir:2,setType:"straight",defaultKg:60,incKg:2.5},
+        {name:"Cable Lateral Raise",muscle:"Shoulders",sets:3,repMin:12,repMax:16,targetRir:1,setType:"myorep_match",defaultKg:10,incKg:1.25},
+        {name:"Cable Bicep Curl",muscle:"Biceps",sets:3,repMin:10,repMax:15,targetRir:1,setType:"straight",defaultKg:25,incKg:2.5}
+      ]
+    },
+    {
+      id: "tpl_upper_b",
+      name: "Upper B · Pull & Triceps",
+      split: "Upper",
+      exercises: [
+        {name:"Neutral-Grip Lat Pulldown",muscle:"Back",sets:3,repMin:8,repMax:12,targetRir:2,setType:"straight",defaultKg:65,incKg:2.5},
+        {name:"Machine Chest Press",muscle:"Chest",sets:3,repMin:10,repMax:14,targetRir:2,setType:"straight",defaultKg:55,incKg:2.5},
+        {name:"Reverse Pec Deck (Rear Delts)",muscle:"Shoulders",sets:3,repMin:12,repMax:16,targetRir:1,setType:"myorep",defaultKg:35,incKg:2.5},
+        {name:"Rope Tricep Pushdown",muscle:"Triceps",sets:3,repMin:10,repMax:15,targetRir:1,setType:"straight",defaultKg:25,incKg:2.5}
+      ]
+    }
+  ],
+  activeWorkout: null,
+  workouts: [],
+  daily: {},
+  foods: [
+    {id:"f1",name:"Chicken Breast Cooked (100g)",kcal:165,p:31,c:0,f:3.6},
+    {id:"f2",name:"Rolled Oats (100g)",kcal:379,p:13.2,c:67.7,f:6.5},
+    {id:"f3",name:"Greek Yogurt 2% (100g)",kcal:66,p:9,c:3.8,f:2},
+    {id:"f4",name:"Whole Egg Medium (60g)",kcal:86,p:7.5,c:0.4,f:5.7},
+    {id:"f5",name:"White Rice Cooked (100g)",kcal:130,p:2.7,c:28,f:0.3},
+    {id:"f6",name:"Whey Protein (1 scoop 30g)",kcal:118,p:24,c:1.8,f:1.5}
+  ],
+  foodLogs: [],
+  restUntil: 0
+};
+
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    return {...structuredClone(DEFAULT_STATE), ...JSON.parse(raw)};
+  }catch{
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(()=>t.style.display="none", 2800);
+}
+
+// --- SET-BY-SET PROGRESSION ENGINE ---
+function getLastSessionForTemplate(templateId, exerciseName){
+  for(const w of state.workouts){
+    if(templateId && w.templateId === templateId){
+      const ex = w.exercises.find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
+      if(ex && ex.sets && ex.sets.some(s => s.done)) return {workout: w, exercise: ex};
+    }
+  }
+  // Fallback: match exercise by name across any past workout
+  for(const w of state.workouts){
+    const ex = w.exercises.find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
+    if(ex && ex.sets && ex.sets.some(s => s.done)) return {workout: w, exercise: ex};
+  }
+  return null;
+}
+
+function buildPrescribedSets(templateId, tplEx){
+  const prev = getLastSessionForTemplate(templateId, tplEx.name);
+  const inc = parseFloat(tplEx.incKg) || 2.5;
+  const repMin = parseInt(tplEx.repMin) || 8;
+  const repMax = parseInt(tplEx.repMax) || 12;
+  const targetRir = tplEx.targetRir ?? 2;
+  const numSets = parseInt(tplEx.sets) || 3;
+
+  // Check if previous workout had high joint pain (>= 7) or poor performance (<= 3)
+  const prevPain = prev?.workout?.feedback?.jointPain || 0;
+  const prevPerf = prev?.workout?.feedback?.performance || 7;
+  const deloadLoad = prevPain >= 7 || prevPerf <= 3;
+
+  const donePrevSets = prev ? prev.exercise.sets.filter(s => s.done) : [];
+  const sets = [];
+
+  for(let i = 0; i < numSets; i++){
+    const refSet = donePrevSets[i] || donePrevSets[donePrevSets.length - 1] || null;
+    if(!refSet){
+      sets.push({
+        id: `s_${Date.now()}_${i}_${Math.random().toString(36).slice(2,6)}`,
+        kg: parseFloat(tplEx.defaultKg) || 0,
+        reps: repMin,
+        rir: targetRir,
+        prevLabel: "First session",
+        targetLabel: `${tplEx.defaultKg || 0} kg × ${repMin}–${repMax} @ ${targetRir} RIR`,
+        done: false
+      });
+      continue;
+    }
+
+    const lastKg = parseFloat(refSet.kg) || 0;
+    const lastReps = parseInt(refSet.reps) || repMin;
+    const lastRir = refSet.rir !== undefined ? parseInt(refSet.rir) : targetRir;
+
+    let nextKg = lastKg;
+    let nextReps = lastReps;
+    let note = "";
+
+    if(deloadLoad){
+      nextKg = Math.max(0, Math.round((lastKg * 0.9) * 2) / 2);
+      nextReps = repMin;
+      note = prevPain >= 7 ? "Joint recovery (-10%)" : "Recovery adjustment";
+    } else if(lastReps >= repMax && lastRir >= 1){
+      nextKg = Math.round((lastKg + inc) * 2) / 2;
+      nextReps = repMin;
+      note = `+${inc} kg overload`;
+    } else if(lastReps < repMax){
+      nextKg = lastKg;
+      nextReps = Math.min(repMax, lastReps + 1);
+      note = "+1 rep progression";
+    } else {
+      nextKg = lastKg;
+      nextReps = repMax;
+      note = "Consolidate RIR";
+    }
+
+    sets.push({
+      id: `s_${Date.now()}_${i}_${Math.random().toString(36).slice(2,6)}`,
+      kg: nextKg,
+      reps: nextReps,
+      rir: targetRir,
+      prevLabel: `Last: ${lastKg} kg × ${lastReps} (RIR ${lastRir})`,
+      targetLabel: `Target: ${nextKg} kg × ${nextReps} (${note})`,
+      done: false
+    });
+  }
+  return sets;
+}
+
+// --- MODAL SYSTEM ---
+const modal = document.getElementById("modal");
+const modalBody = document.getElementById("modal-body");
+function openModal(title, html){
+  modalBody.innerHTML = `<div class="between" style="margin-bottom:14px"><h2>${esc(title)}</h2><button class="btn small ghost" onclick="document.getElementById('modal').close()">✕</button></div>${html}`;
+  modal.showModal();
+}
+
+// --- TEMPLATE BUILDER & EDITOR ---
+function openTemplateModal(editId = null){
+  const existing = editId ? state.templates.find(t => t.id === editId) : null;
+  const tpl = existing ? structuredClone(existing) : {
+    id: "tpl_" + Date.now(),
+    name: "",
+    split: "Custom",
+    exercises: [
+      {name:"",muscle:"Quads",sets:3,repMin:8,repMax:10,targetRir:2,setType:"straight",defaultKg:20,incKg:2.5}
+    ]
+  };
+
+  const renderExFieldset = (ex, idx) => `
+    <fieldset class="tpl-ex-item">
+      <legend>Exercise #${idx + 1}</legend>
+      <div class="stack tight">
+        <div class="grid2">
+          <label class="field">Exercise Name<input name="ex_name" value="${esc(ex.name)}" placeholder="e.g., Hack Squat" required></label>
+          <label class="field">Muscle Group<select name="ex_muscle">${MUSCLES.map(m=>`<option ${m===ex.muscle?"selected":""}>${m}</option>`).join("")}</select></label>
+        </div>
+        <div class="grid3">
+          <label class="field">Sets<input type="number" name="ex_sets" min="1" max="12" value="${ex.sets}" required></label>
+          <label class="field">Min Reps<input type="number" name="ex_repMin" min="1" max="100" value="${ex.repMin}" required></label>
+          <label class="field">Max Reps<input type="number" name="ex_repMax" min="1" max="100" value="${ex.repMax}" required></label>
+        </div>
+        <div class="grid3">
+          <label class="field">Start Wt (kg)<input type="number" step="0.25" name="ex_defaultKg" min="0" value="${ex.defaultKg}" required></label>
+          <label class="field">Step (+kg)<input type="number" step="0.25" name="ex_incKg" min="0.25" value="${ex.incKg}" required></label>
+          <label class="field">Target RIR<input type="number" name="ex_targetRir" min="0" max="6" value="${ex.targetRir ?? 2}" required></label>
+        </div>
+        <div class="between">
+          <select name="ex_setType" style="width:auto">${Object.entries(SET_TYPES).map(([k,v])=>`<option value="${k}" ${k===ex.setType?"selected":""}>${v}</option>`).join("")}</select>
+          <button type="button" class="btn small danger remove-tpl-ex">Remove</button>
+        </div>
+      </div>
+    </fieldset>
+  `;
+
+  openModal(existing ? "Edit Workout Template" : "Create Workout Template", `
+    <form id="tpl-form" class="stack">
+      <div class="grid2">
+        <label class="field">Template Name<input name="name" value="${esc(tpl.name)}" placeholder="e.g., Push Day A" required></label>
+        <label class="field">Category / Split<input name="split" value="${esc(tpl.split)}" placeholder="e.g., Push / Legs"></label>
+      </div>
+      <div id="tpl-ex-list" class="stack tight">
+        ${tpl.exercises.map((ex, i) => renderExFieldset(ex, i)).join("")}
+      </div>
+      <button type="button" class="btn" id="add-tpl-ex-btn">+ Add Exercise</button>
+      <div class="row" style="justify-content:flex-end;margin-top:6px">
+        ${existing ? `<button type="button" class="btn danger" id="del-tpl-btn">Delete Template</button>` : ""}
+        <button type="submit" class="btn primary">Save Template</button>
+      </div>
+    </form>
+  `);
+
+  const listEl = document.getElementById("tpl-ex-list");
+  document.getElementById("add-tpl-ex-btn").onclick = () => {
+    const count = listEl.querySelectorAll(".tpl-ex-item").length;
+    listEl.insertAdjacentHTML("beforeend", renderExFieldset({name:"",muscle:"Chest",sets:3,repMin:8,repMax:12,targetRir:2,setType:"straight",defaultKg:20,incKg:2.5}, count));
+  };
+
+  listEl.onclick = ev => {
+    if(ev.target.matches(".remove-tpl-ex")){
+      if(listEl.querySelectorAll(".tpl-ex-item").length > 1){
+        ev.target.closest(".tpl-ex-item").remove();
+      } else {
+        toast("Template needs at least 1 exercise.");
+      }
+    }
+  };
+
+  if(existing){
+    document.getElementById("del-tpl-btn").onclick = () => {
+      state.templates = state.templates.filter(t => t.id !== editId);
+      save(); modal.close(); render(); toast("Template deleted.");
+    };
+  }
+
+  document.getElementById("tpl-form").onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const items = [...listEl.querySelectorAll(".tpl-ex-item")].map(el => ({
+      name: el.querySelector('[name="ex_name"]').value.trim(),
+      muscle: el.querySelector('[name="ex_muscle"]').value,
+      sets: parseInt(el.querySelector('[name="ex_sets"]').value) || 3,
+      repMin: parseInt(el.querySelector('[name="ex_repMin"]').value) || 8,
+      repMax: parseInt(el.querySelector('[name="ex_repMax"]').value) || 12,
+      defaultKg: parseFloat(el.querySelector('[name="ex_defaultKg"]').value) || 0,
+      incKg: parseFloat(el.querySelector('[name="ex_incKg"]').value) || 2.5,
+      targetRir: parseInt(el.querySelector('[name="ex_targetRir"]').value) ?? 2,
+      setType: el.querySelector('[name="ex_setType"]').value
+    }));
+
+    const newTpl = {
+      id: tpl.id,
+      name: fd.get("name").trim(),
+      split: fd.get("split").trim() || "Custom",
+      exercises: items
+    };
+
+    if(existing){
+      const idx = state.templates.findIndex(t => t.id === editId);
+      state.templates[idx] = newTpl;
+    } else {
+      state.templates.unshift(newTpl);
+    }
+    save(); modal.close(); render(); toast("Workout template saved!");
+  };
+}
+
+// --- START WORKOUT FROM TEMPLATE ---
+function startWorkoutFromTemplate(templateId){
+  if(state.activeWorkout){
+    toast("You already have an active workout!");
+    state.tab = "workout"; render(); return;
+  }
+  const tpl = state.templates.find(t => t.id === templateId);
+  if(!tpl) return;
+
+  const exercises = tpl.exercises.map(tplEx => ({
+    name: tplEx.name,
+    muscle: tplEx.muscle,
+    repMin: tplEx.repMin,
+    repMax: tplEx.repMax,
+    setType: tplEx.setType,
+    incKg: tplEx.incKg,
+    targetRir: tplEx.targetRir,
+    sets: buildPrescribedSets(tpl.id, tplEx)
+  }));
+
+  state.activeWorkout = {
+    id: "w_" + Date.now(),
+    templateId: tpl.id,
+    title: tpl.name,
+    day: todayStr(),
+    started: Date.now(),
+    exercises
+  };
+  state.tab = "workout";
+  save(); render(); toast(`Started: ${tpl.name}`);
+}
+
+// --- POST-WORKOUT FEEDBACK MODAL (1-10 SCALES) ---
+function openPostWorkoutFeedbackModal(){
+  const w = state.activeWorkout;
+  if(!w) return;
+  const completedSets = w.exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.done).length, 0);
+  if(completedSets === 0){
+    toast("Log at least one completed set first (tap ✓ on a set).");
+    return;
+  }
+
+  openModal("Post-Workout Check-In (1–10)", `
+    <form id="post-fb-form" class="stack">
+      <p class="caption">Rate your session to calibrate next week's prescribed weights and reps.</p>
+
+      <div class="panel" style="margin:0;padding:12px">
+        <div class="slider-head"><span>1. Muscle Pump</span><span class="slider-val" id="val-pump">7 / 10</span></div>
+        <input type="range" name="pump" min="1" max="10" value="7" oninput="document.getElementById('val-pump').textContent=this.value+' / 10'">
+        <div class="between caption"><span>1 · Flat / No pump</span><span>10 · Skin-splitting</span></div>
+      </div>
+
+      <div class="panel" style="margin:0;padding:12px">
+        <div class="slider-head"><span>2. Session Performance</span><span class="slider-val" id="val-perf">8 / 10</span></div>
+        <input type="range" name="performance" min="1" max="10" value="8" oninput="document.getElementById('val-perf').textContent=this.value+' / 10'">
+        <div class="between caption"><span>1 · Weak / Sluggish</span><span>10 · Peak strength</span></div>
+      </div>
+
+      <div class="panel" style="margin:0;padding:12px">
+        <div class="slider-head"><span>3. Joint Pain</span><span class="slider-val" id="val-pain">1 / 10</span></div>
+        <input type="range" name="jointPain" min="1" max="10" value="1" oninput="document.getElementById('val-pain').textContent=this.value+' / 10'">
+        <div class="between caption"><span>1 · Pain-free</span><span>10 · Severe pain</span></div>
+      </div>
+
+      <label class="field">Session Notes (optional)<textarea name="notes" placeholder="e.g., Right knee felt great on Hack Squat, ready for +5kg next week."></textarea></label>
+
+      <button type="submit" class="btn primary" style="width:100%">Complete & Save Workout</button>
+    </form>
+  `);
+
+  document.getElementById("post-fb-form").onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const pump = parseInt(fd.get("pump")) || 5;
+    const performance = parseInt(fd.get("performance")) || 5;
+    const jointPain = parseInt(fd.get("jointPain")) || 1;
+    const notes = fd.get("notes").trim();
+
+    w.ended = Date.now();
+    w.minutes = Math.max(1, Math.round((w.ended - w.started) / 60000));
+    w.feedback = { pump, performance, jointPain, notes };
+
+    state.workouts.unshift(w);
+    state.activeWorkout = null;
+    state.restUntil = 0;
+    save(); modal.close(); state.tab = "today"; render();
+    toast("Workout saved! Next session targets updated.");
+  };
+}
+
+// --- ACTIVE WORKOUT SET HANDLERS ---
+window.updateSetField = (exIdx, setIdx, field, val) => {
+  const s = state.activeWorkout?.exercises[exIdx]?.sets[setIdx];
+  if(!s) return;
+  if(field === "kg") s.kg = parseFloat(val) || 0;
+  if(field === "reps") s.reps = parseInt(val) || 0;
+  if(field === "rir") s.rir = parseInt(val) || 0;
+  save();
+};
+
+window.toggleSetDone = (exIdx, setIdx) => {
+  const s = state.activeWorkout?.exercises[exIdx]?.sets[setIdx];
+  if(!s) return;
+  s.done = !s.done;
+  if(s.done) startRest(90);
+  save(); render();
+};
+
+window.addSetToExercise = (exIdx) => {
+  const ex = state.activeWorkout?.exercises[exIdx];
+  if(!ex) return;
+  const last = ex.sets[ex.sets.length - 1] || {kg: 20, reps: ex.repMin, rir: ex.targetRir ?? 2};
+  ex.sets.push({
+    id: `s_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+    kg: last.kg,
+    reps: last.reps,
+    rir: last.rir,
+    prevLabel: "Extra set",
+    targetLabel: `Target: ${last.kg} kg × ${last.reps}`,
+    done: false
+  });
+  save(); render();
+};
+
+window.addFreeExerciseToWorkout = () => {
+  openModal("Add Exercise to Session", `
+    <form id="free-ex-form" class="stack">
+      <label class="field">Exercise Name<input name="name" required placeholder="e.g., Standing Calf Raise"></label>
+      <div class="grid2">
+        <label class="field">Muscle<select name="muscle">${MUSCLES.map(m=>`<option>${m}</option>`).join("")}</select></label>
+        <label class="field">Sets<input type="number" name="sets" value="3" min="1" max="10"></label>
+        <label class="field">Weight (kg)<input type="number" step="0.25" name="kg" value="40"></label>
+        <label class="field">Target Reps<input type="number" name="reps" value="12"></label>
+      </div>
+      <button type="submit" class="btn primary">Add to Workout</button>
+    </form>
+  `);
+  document.getElementById("free-ex-form").onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const nSets = parseInt(fd.get("sets")) || 3;
+    const kg = parseFloat(fd.get("kg")) || 0;
+    const reps = parseInt(fd.get("reps")) || 10;
+    const sets = Array.from({length: nSets}, (_, i) => ({
+      id: `s_${Date.now()}_${i}`,
+      kg, reps, rir: 2,
+      prevLabel: "Ad-hoc exercise",
+      targetLabel: `Target: ${kg} kg × ${reps}`,
+      done: false
+    }));
+    state.activeWorkout.exercises.push({
+      name: fd.get("name").trim(),
+      muscle: fd.get("muscle"),
+      repMin: reps,
+      repMax: reps + 2,
+      setType: "straight",
+      incKg: 2.5,
+      targetRir: 2,
+      sets
+    });
+    save(); modal.close(); render();
+  };
+};
+
+window.cancelActiveWorkout = () => {
+  if(confirm("Discard current active workout?")){
+    state.activeWorkout = null;
+    state.restUntil = 0;
+    save(); render(); toast("Workout discarded.");
+  }
+};
+
+function startRest(sec){
+  state.restUntil = Date.now() + sec * 1000;
+  save(); tick();
+}
+
+function tick(){
+  const el = document.getElementById("rest-timer");
+  if(!el) return;
+  const rem = Math.max(0, Math.ceil((state.restUntil - Date.now()) / 1000));
+  el.textContent = String(Math.floor(rem/60)).padStart(2,"0") + ":" + String(rem%60).padStart(2,"0");
+  if(state.restUntil && rem === 0){
+    state.restUntil = 0; save(); toast("Rest timer finished! Start your next set.");
+  }
+}
+setInterval(tick, 1000);
+
+// --- VIEWS ---
+function renderToday(){
+  const d = todayStr();
+  const dayLog = state.daily[d] || {weight: state.profile.weight, steps: 0, water: 0, sleep: 7.5};
+  const logs = state.foodLogs.filter(x=>x.day===d);
+  const totals = logs.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{kcal:0,p:0,c:0,f:0});
+
+  const activeBanner = state.activeWorkout
+    ? `<div class="panel" style="border-color:var(--aqua)">
+        <div class="between">
+          <div>
+            <span class="pill ok">Workout In Progress</span>
+            <h2 style="margin-top:6px">${esc(state.activeWorkout.title)}</h2>
+          </div>
+          <button class="btn primary" onclick="state.tab='workout';render()">Resume</button>
+        </div>
+      </div>`
+    : `<div class="panel">
+        <div class="between" style="margin-bottom:10px">
+          <div>
+            <span class="eyebrow">Today's Training</span>
+            <h2 style="margin-top:4px">Choose a Workout Template</h2>
+          </div>
+          <button class="btn small" onclick="openTemplateModal()">+ New</button>
+        </div>
+        <div class="stack tight">
+          ${state.templates.map(t => `
+            <div class="setline">
+              <div>
+                <b>${esc(t.name)}</b>
+                <div class="caption">${t.exercises.length} exercises · ${t.exercises.map(e=>e.name).join(", ")}</div>
+              </div>
+              <button class="btn primary small" onclick="startWorkoutFromTemplate('${t.id}')">Start</button>
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+
+  const recentWorkouts = state.workouts.slice(0, 5).map(w => `
+    <div class="exercise">
+      <div class="between">
+        <b>${esc(w.title)}</b>
+        <span class="caption">${w.day} · ${w.minutes || 45} min</span>
+      </div>
+      ${w.feedback ? `<div class="row" style="margin:5px 0">
+        <span class="pill">Pump: ${w.feedback.pump}/10</span>
+        <span class="pill ok">Perf: ${w.feedback.performance}/10</span>
+        <span class="pill ${w.feedback.jointPain>=6?'danger':''}">Joint Pain: ${w.feedback.jointPain}/10</span>
+      </div>` : ""}
+      <p class="caption">${w.exercises.map(ex => {
+        const doneSets = ex.sets.filter(s=>s.done);
+        if(!doneSets.length) return "";
+        return `${ex.name}: ${doneSets.map(s=>`${s.kg}kg×${s.reps}`).join(", ")}`;
+      }).filter(Boolean).join(" · ")}</p>
+    </div>
+  `).join("") || `<p class="caption">No completed workouts yet. Pick a template above to log your first session!</p>`;
+
+  return `
+    ${activeBanner}
+
+    <div class="metrics">
+      <div class="metriccard"><div class="caption">Calories</div><div class="metric">${Math.round(totals.kcal)}</div><small>/ ${state.profile.kcal} kcal</small></div>
+      <div class="metriccard"><div class="caption">Protein</div><div class="metric">${Math.round(totals.p)}g</div><small>/ ${state.profile.protein} g</small></div>
+      <div class="metriccard"><div class="caption">Steps</div><div class="metric">${(dayLog.steps||0).toLocaleString()}</div><small>/ ${state.profile.stepsGoal.toLocaleString()}</small></div>
+      <div class="metriccard"><div class="caption">Bodyweight</div><div class="metric">${dayLog.weight || state.profile.weight}</div><small>kg</small></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Recent Sessions & Feedback</h3>
+      ${recentWorkouts}
+    </div>
+
+    <div class="panel">
+      <div class="between" style="margin-bottom:10px"><h3>Daily Check-In</h3><span class="pill">${d}</span></div>
+      <form id="daily-form" class="grid2">
+        <label class="field">Weight (kg)<input type="number" step="0.1" name="weight" value="${dayLog.weight || ""}"></label>
+        <label class="field">Steps<input type="number" name="steps" value="${dayLog.steps || ""}"></label>
+        <label class="field">Water (ml)<input type="number" step="100" name="water" value="${dayLog.water || ""}"></label>
+        <label class="field">Sleep (hrs)<input type="number" step="0.5" name="sleep" value="${dayLog.sleep || ""}"></label>
+        <div style="grid-column:1/-1"><button type="submit" class="btn primary" style="width:100%">Save Check-In</button></div>
+      </form>
+    </div>
+  `;
+}
+
+function renderTemplates(){
+  return `
+    <div class="between" style="margin-bottom:12px">
+      <div>
+        <h1>Workout Templates</h1>
+        <p class="caption">Create reusable templates. Weights & reps auto-progress each week.</p>
+      </div>
+      <button class="btn primary" onclick="openTemplateModal()">+ Create Template</button>
+    </div>
+
+    ${state.templates.map(tpl => {
+      const previewSets = tpl.exercises.map(ex => {
+        const nextSets = buildPrescribedSets(tpl.id, ex);
+        const s0 = nextSets[0];
+        return `<div class="setline">
+          <div>
+            <b>${esc(ex.name)}</b> <span class="caption">(${ex.muscle} · ${ex.sets} sets)</span>
+            <div class="caption" style="color:var(--violet)">Next session: <b>${s0.kg} kg × ${s0.reps} reps</b> @ ${s0.rir} RIR <span class="muted">(${s0.prevLabel})</span></div>
+          </div>
+        </div>`;
+      }).join("");
+
+      return `
+        <div class="panel">
+          <div class="between" style="margin-bottom:10px">
+            <div>
+              <span class="pill">${esc(tpl.split)}</span>
+              <h2 style="margin-top:6px">${esc(tpl.name)}</h2>
+            </div>
+            <div class="row">
+              <button class="btn small ghost" onclick="openTemplateModal('${tpl.id}')">Edit</button>
+              <button class="btn primary small" onclick="startWorkoutFromTemplate('${tpl.id}')">Start Today</button>
+            </div>
+          </div>
+          <div class="stack tight">${previewSets}</div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function renderWorkout(){
+  const w = state.activeWorkout;
+  const restBar = `
+    <div class="panel between">
+      <div class="row"><span class="caption">Rest Timer:</span><span class="timer-box" id="rest-timer">00:00</span></div>
+      <div class="row">
+        <button class="btn small" onclick="startRest(60)">60s</button>
+        <button class="btn small" onclick="startRest(90)">90s</button>
+        <button class="btn small" onclick="startRest(120)">120s</button>
+        <button class="btn small ghost" onclick="state.restUntil=0;save();tick()">Reset</button>
+      </div>
+    </div>
+  `;
+
+  if(!w){
+    return `
+      ${restBar}
+      <div class="panel">
+        <h2 style="margin-bottom:6px">No Active Workout</h2>
+        <p class="caption" style="margin-bottom:12px">Select one of your templates to begin training with auto-calculated weights and reps.</p>
+        <div class="stack tight">
+          ${state.templates.map(t => `
+            <div class="setline">
+              <div><b>${esc(t.name)}</b><div class="caption">${t.exercises.length} exercises</div></div>
+              <button class="btn primary small" onclick="startWorkoutFromTemplate('${t.id}')">Start Workout</button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  const exercisesHtml = w.exercises.map((ex, exIdx) => {
+    const doneCount = ex.sets.filter(s => s.done).length;
+    return `
+      <div class="panel">
+        <div class="between" style="margin-bottom:6px">
+          <div>
+            <h3>${esc(ex.name)} <span class="pill">${SET_TYPES[ex.setType] || ex.setType}</span></h3>
+            <p class="caption">${ex.muscle} · Rep range: ${ex.repMin}–${ex.repMax} · Completed: ${doneCount}/${ex.sets.length}</p>
+          </div>
+          <button class="btn small" onclick="addSetToExercise(${exIdx})">+ Set</button>
+        </div>
+
+        <div class="grid3 caption" style="padding:4px 8px;font-weight:700;grid-template-columns:34px 1fr 1fr 64px 40px;display:grid;gap:6px;text-align:center">
+          <span>SET</span><span>KG</span><span>REPS</span><span>RIR</span><span>DONE</span>
+        </div>
+
+        ${ex.sets.map((s, setIdx) => `
+          <div>
+            <div class="setrow ${s.done ? "done" : ""}">
+              <span class="setnum">#${setIdx + 1}</span>
+              <input type="number" step="0.25" value="${s.kg}" onchange="updateSetField(${exIdx},${setIdx},'kg',this.value)" aria-label="Weight kg">
+              <input type="number" value="${s.reps}" onchange="updateSetField(${exIdx},${setIdx},'reps',this.value)" aria-label="Reps">
+              <input type="number" min="0" max="10" value="${s.rir}" onchange="updateSetField(${exIdx},${setIdx},'rir',this.value)" aria-label="RIR">
+              <button type="button" class="checkbtn ${s.done ? "checked" : ""}" onclick="toggleSetDone(${exIdx},${setIdx})">✓</button>
+            </div>
+            <div class="between caption" style="padding:2px 8px 0">
+              <span>${esc(s.prevLabel)}</span>
+              <span style="color:var(--violet)">${esc(s.targetLabel)}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+
+  return `
+    ${restBar}
+    <div class="between" style="margin-bottom:12px">
+      <div>
+        <span class="pill ok">Active Session</span>
+        <h2 style="margin-top:4px">${esc(w.title)}</h2>
+      </div>
+      <button class="btn small danger ghost" onclick="cancelActiveWorkout()">Discard</button>
+    </div>
+
+    ${exercisesHtml}
+
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="addFreeExerciseToWorkout()">+ Add Exercise</button>
+      <button class="btn primary" style="flex:1" onclick="openPostWorkoutFeedbackModal()">Finish Workout & Rate (1–10)</button>
+    </div>
+  `;
+}
+
+function renderNutrition(){
+  const d = todayStr();
+  const logs = state.foodLogs.filter(x=>x.day===d);
+  const tot = logs.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{kcal:0,p:0,c:0,f:0});
+  const bar = (lbl, cur, max) => `
+    <div>
+      <div class="between"><span>${lbl}</span><small class="caption">${Math.round(cur)} / ${max}</small></div>
+      <div class="metricbar"><i style="width:${Math.min(100,Math.round((cur/Math.max(1,max))*100))}%"></i></div>
+    </div>
+  `;
+
+  return `
+    <div class="panel stack tight">
+      <h3>Daily Macros (${d})</h3>
+      ${bar("Calories (kcal)", tot.kcal, state.profile.kcal)}
+      ${bar("Protein (g)", tot.p, state.profile.protein)}
+      ${bar("Carbs (g)", tot.c, state.profile.carbs)}
+      ${bar("Fats (g)", tot.f, state.profile.fat)}
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Log Food</h3>
+      <form id="food-log-form" class="grid2">
+        <label class="field">Food<select name="foodId">${state.foods.map(f=>`<option value="${f.id}">${esc(f.name)} (${f.kcal} kcal, ${f.p}g P)</option>`).join("")}</select></label>
+        <label class="field">Amount (g)<input type="number" name="grams" value="100" min="1" required></label>
+        <div style="grid-column:1/-1"><button type="submit" class="btn primary" style="width:100%">+ Log Food</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Logged Today</h3>
+      ${logs.map(l=>`
+        <div class="setline">
+          <span><b>${esc(l.name)}</b> (${l.grams}g) · ${Math.round(l.kcal)} kcal · ${Math.round(l.p)}g P</span>
+          <button class="btn small danger" onclick="deleteFoodLog('${l.id}')">✕</button>
+        </div>
+      `).join("") || `<p class="caption">No food logged today.</p>`}
+    </div>
+  `;
+}
+
+function renderSettings(){
+  return `
+    <div class="panel stack">
+      <h3>Backup & Restore Data</h3>
+      <p class="caption">All workouts, templates, and progression logs are stored locally on your device.</p>
+      <div class="row">
+        <button class="btn primary" onclick="exportBackup()">Export JSON Backup</button>
+        <label class="btn">Import JSON Backup<input type="file" accept=".json" onchange="importBackup(event)" style="display:none"></label>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h3>Nutrition Targets</h3>
+      <form id="profile-form" class="grid2">
+        <label class="field">Calories (kcal)<input type="number" name="kcal" value="${state.profile.kcal}"></label>
+        <label class="field">Protein (g)<input type="number" name="protein" value="${state.profile.protein}"></label>
+        <label class="field">Carbs (g)<input type="number" name="carbs" value="${state.profile.carbs}"></label>
+        <label class="field">Fats (g)<input type="number" name="fat" value="${state.profile.fat}"></label>
+        <div style="grid-column:1/-1"><button type="submit" class="btn primary">Save Targets</button></div>
+      </form>
+    </div>
+  `;
+}
+
+window.deleteFoodLog = id => {
+  state.foodLogs = state.foodLogs.filter(x=>x.id!==id);
+  save(); render();
+};
+window.exportBackup = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `gd-fitness-rp-backup-${todayStr()}.json`;
+  a.click();
+};
+window.importBackup = ev => {
+  const file = ev.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      state = {...structuredClone(DEFAULT_STATE), ...JSON.parse(r.result)};
+      save(); render(); toast("Backup restored!");
+    }catch{ toast("Invalid JSON file."); }
+  };
+  r.readAsText(file);
+};
+
+function render(){
+  document.documentElement.dataset.theme = state.theme;
+  document.getElementById("top-date").textContent = todayStr();
+  document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+  const app = document.getElementById("app");
+  if(state.tab === "today") app.innerHTML = renderToday();
+  else if(state.tab === "templates") app.innerHTML = renderTemplates();
+  else if(state.tab === "workout") app.innerHTML = renderWorkout();
+  else if(state.tab === "nutrition") app.innerHTML = renderNutrition();
+  else app.innerHTML = renderSettings();
+
+  const dailyForm = document.getElementById("daily-form");
+  if(dailyForm) dailyForm.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    state.daily[todayStr()] = {
+      weight: parseFloat(fd.get("weight")) || state.profile.weight,
+      steps: parseInt(fd.get("steps")) || 0,
+      water: parseInt(fd.get("water")) || 0,
+      sleep: parseFloat(fd.get("sleep")) || 0
+    };
+    save(); render(); toast("Check-in saved!");
+  };
+
+  const foodForm = document.getElementById("food-log-form");
+  if(foodForm) foodForm.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const f = state.foods.find(x=>x.id===fd.get("foodId"));
+    const g = parseFloat(fd.get("grams")) || 100;
+    const mul = g / 100;
+    state.foodLogs.push({
+      id: "fl_" + Date.now(),
+      day: todayStr(),
+      name: f.name,
+      grams: g,
+      kcal: f.kcal * mul,
+      p: f.p * mul,
+      c: f.c * mul,
+      f: f.f * mul
+    });
+    save(); render(); toast("Food logged!");
+  };
+
+  const profForm = document.getElementById("profile-form");
+  if(profForm) profForm.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    state.profile.kcal = parseInt(fd.get("kcal")) || 2500;
+    state.profile.protein = parseInt(fd.get("protein")) || 200;
+    state.profile.carbs = parseInt(fd.get("carbs")) || 235;
+    state.profile.fat = parseInt(fd.get("fat")) || 85;
+    save(); render(); toast("Targets saved!");
+  };
+  tick();
+}
+
+document.querySelectorAll(".navbtn").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; save(); render(); });
+document.getElementById("theme-btn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; save(); render(); };
+render();
+</script>
+</body>
+</html>
